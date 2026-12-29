@@ -1,0 +1,22 @@
+# Local config / credentials
+config.local.php
+.env
+
+# Database backups
+*.sql.bak
+*.sql.backup
+database/*.sql
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# PHP
+*.log

@@ -1,2 +1,169 @@
 # NewYearly
-A platform for organizing New Year's Eve celebrations.
+
+A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and vanilla JavaScript. Runs locally on XAMPP.
+
+## Tech stack
+
+- PHP (no framework)
+- MySQL
+- Bootstrap 5
+- Vanilla JavaScript
+- XAMPP (Apache + MySQL)
+
+## Team (4 members)
+
+| Member | Role | Feature |
+|--------|------|---------|
+| You (Project Lead) | Core Events Developer | Party events (create, view, edit, delete) |
+| Teammate 1 | Guest list & RSVPs |
+| Teammate 2 | Food & drinks assigned to guests |
+| Teammate 3 | Event schedules & countdown to midnight |
+| Teammate 4 | Expense tracker with running total & per-guest split |
+
+## Setup (run locally)
+
+1. Install [XAMPP](https://www.apachefriends.org/) and start Apache and MySQL from the XAMPP Control Panel.
+2. Clone this repo into your htdocs folder:
+   ```
+   cd C:\xampp\htdocs
+   git clone <repo-url> NewYearly
+   ```
+3. Create the database:
+   - Open `http://localhost/phpmyadmin/`
+   - Create a new database named `newyearly`
+   - Import `database/schema.sql` (created in Task 2)
+4. Configure the database connection:
+   - Open `config.php` and update `DB_USER` / `DB_PASS` to match your XAMPP MySQL credentials (default XAMPP is user `root`, no password).
+5. Open the app:
+   ```
+   http://localhost/NewYearly/
+   ```
+
+## Git workflow (branching instructions for 4 members)
+
+1. **`main`** is the stable branch. Never push directly to `main`.
+2. Each member works on their own feature branch:
+   ```
+   feature/party-events      # Project Lead - events
+   feature/guest-list        # Teammate 1 - guests & RSVPs
+   feature/food-drinks       # Teammate 2 - food & drinks
+   feature/schedule          # Teammate 3 - schedules & countdown
+   feature/expenses          # Teammate 4 - expense tracker
+   ```
+3. Standard workflow for every member:
+   ```
+   # Start from latest main
+   git checkout main
+   git pull origin main
+
+   # Create your feature branch
+   git checkout -b feature/your-feature
+
+   # Make changes, then commit
+   git add .
+   git commit -m "feat: short description of change"
+
+   # Push and open a pull request
+   git push origin feature/your-feature
+   ```
+4. Open a Pull Request on GitHub/GitLab, request review from the team, then merge into `main` after approval.
+5. Before starting new work, always pull `main` to avoid merge conflicts.
+6. Commit message convention: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`.
+
+## Demo notes
+
+Keep code simple with short comments so every teammate can explain their files during the demo. Do not build teammates' features in this repo — each teammate adds their own pages under `pages/<feature>/` and plugs them into the shared router (Task 3) and shared database connection (Task 5).
+
+## Integration guide — how teammates plug into the router
+
+### 1. Add your page to the router
+
+Edit `index.php` and add an entry to the `$pages` array:
+
+```php
+$pages = [
+    'events'   => 'pages/events/index.php',
+    'guests'   => 'pages/guests/index.php',      // Teammate 1
+    'food'     => 'pages/food/index.php',        // Teammate 2
+    'schedule' => 'pages/schedule/index.php',    // Teammate 3
+    'expenses' => 'pages/expenses/index.php',    // Teammate 4
+];
+```
+
+Then add a nav link in `includes/header.php`:
+
+```php
+<li class="nav-item">
+    <a class="nav-link <?= $page === 'guests' ? 'active' : '' ?>" href="index.php?page=guests">Guest List</a>
+</li>
+```
+
+Create your page file, e.g. `pages/guests/index.php`, and include the shared header/footer:
+
+```php
+<?php require_once 'includes/header.php'; ?>
+<h2>Guest List</h2>
+<!-- your feature here -->
+<?php require_once 'includes/footer.php'; ?>
+```
+
+### 2. Use the shared database connection
+
+Every page that touches the DB must start with:
+
+```php
+require_once '../config.php';   // adjust relative path from your pages/<feature>/ folder
+```
+
+The `$pdo` PDO object is already connected and configured with prepared-statement mode. Always use prepared statements — never interpolate user input into SQL:
+
+```php
+// Good (prepared statement):
+$stmt = $pdo->prepare("INSERT INTO guests (event_id, name) VALUES (?, ?)");
+$stmt->execute([$eventId, $name]);
+
+// Bad (never do this):
+$pdo->query("INSERT INTO guests (event_id, name) VALUES ($eventId, '$name')");
+```
+
+### 3. Use the current event ID
+
+Every non-events table links to an event via `event_id`. Teammates should scope all queries to the current event:
+
+```php
+$eventId = getCurrentEventId();   // reads ?event_id= from the URL
+
+if (!$eventId) {
+    die('No event selected.');
+}
+
+$stmt = $pdo->prepare("SELECT * FROM guests WHERE event_id = ?");
+$stmt->execute([$eventId]);
+$guests = $stmt->fetchAll();
+```
+
+Link to your pages with the event ID so the context carries over:
+
+```php
+<a href="guests/index.php?event_id=<?= (int)$eventId ?>">Manage Guests</a>
+```
+
+### 4. Output escaping
+
+Always escape user content before echoing, using the shared `e()` helper from `config.php`:
+
+```php
+<p><?= e($guest['name']) ?></p>
+```
+
+### 5. Per-feature table responsibility
+
+| Teammate | Table | FK column | Notes |
+|----------|-------|-----------|-------|
+| Teammate 1 | `guests` | `event_id` | RSVPs via `rsvp_status` enum |
+| Teammate 2 | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
+| Teammate 3 | `schedules` | `event_id` | Countdown uses `events.event_date` |
+| Teammate 4 | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
+
+All FKs use `ON DELETE CASCADE`, so deleting an event automatically removes related guest/item/expense/schedule rows.
+

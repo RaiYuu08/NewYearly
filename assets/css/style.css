@@ -1,0 +1,5 @@
+/* assets/css/style.css — shared styles.
+   Add team-wide styles here. Keep minimal for the demo.
+*/
+body { padding-top: 1rem; }
+.alert { margin-top: 1rem; }
