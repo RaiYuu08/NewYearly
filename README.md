@@ -15,10 +15,9 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 | Member | Role | Feature |
 |--------|------|---------|
 | You (Project Lead) | Core Events Developer | Party events (create, view, edit, delete) |
-| Teammate 1 | Guest list & RSVPs |
-| Teammate 2 | Food & drinks assigned to guests |
-| Teammate 3 | Event schedules & countdown to midnight |
-| Teammate 4 | Expense tracker with running total & per-guest split |
+| Teammate 1 | Guest list & RSVPs | Guest list & RSVPs |
+| Teammate 2 | Food & drinks | Food & drinks assigned to guests |
+| Teammate 3 | Schedules & expenses | Event schedules & countdown; Expense tracker |
 
 ## Setup (run locally)
 
@@ -44,12 +43,13 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 1. **`main`** is the stable branch. Never push directly to `main`.
 2. Each member works on their own feature branch:
    ```
-   feature/party-events      # Project Lead - events
+   feature/party-events      # You - events
    feature/guest-list        # Teammate 1 - guests & RSVPs
    feature/food-drinks       # Teammate 2 - food & drinks
    feature/schedule          # Teammate 3 - schedules & countdown
-   feature/expenses          # Teammate 4 - expense tracker
+   feature/expenses          # Teammate 3 - expense tracker
    ```
+   Teammate 3 owns two features (schedule + expenses); the team can split them differently if preferred.
 3. Standard workflow for every member:
    ```
    # Start from latest main
@@ -163,7 +163,7 @@ Always escape user content before echoing, using the shared `e()` helper from `c
 | Teammate 1 | `guests` | `event_id` | RSVPs via `rsvp_status` enum |
 | Teammate 2 | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
 | Teammate 3 | `schedules` | `event_id` | Countdown uses `events.event_date` |
-| Teammate 4 | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
+| Teammate 3 | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
 
 All FKs use `ON DELETE CASCADE`, so deleting an event automatically removes related guest/item/expense/schedule rows.
 
