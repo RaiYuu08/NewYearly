@@ -1,0 +1,120 @@
+/* assets/css/schedule.css — styles for the Schedule & Countdown feature (Role 3).
+   Loaded by every page in pages/schedule/, on top of Bootstrap 5. */
+
+/* The shared style.css is linked with a root-relative path in includes/header.php, so it does not
+   load on the standalone form pages (create/edit/delete). Repeat its two cosmetic rules here so all
+   schedule pages look the same whichever way they are reached. */
+body { padding-top: 1rem; }
+.alert { margin-top: 1rem; }
+
+/* ---------- Countdown to Midnight card ---------- */
+.nyv-countdown {
+    color: #fff;
+    background: linear-gradient(135deg, #141b33 0%, #2b1d4f 55%, #5b2a5b 100%);
+    border: 0;
+    overflow: hidden;
+}
+.nyv-heading {
+    color: #ffd166;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-size: .95rem;
+}
+.nyv-target { color: rgba(255, 255, 255, .85); }
+
+.nyv-timer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(.5rem, 2vw, 1.5rem);
+}
+.nyv-unit {
+    display: flex;
+    flex-direction: column;
+    min-width: clamp(4.5rem, 16vw, 8rem);
+    padding: .85rem .5rem .6rem;
+    border-radius: .75rem;
+    background: rgba(255, 255, 255, .08);
+}
+.nyv-value {
+    font-size: clamp(2.5rem, 9vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: #ffd166;
+    font-variant-numeric: tabular-nums;
+}
+.nyv-label {
+    margin-top: .4rem;
+    font-size: .7rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .75);
+}
+.nyv-status { margin: 1rem 0 0; font-size: 1.05rem; }
+.nyv-next  { color: rgba(255, 255, 255, .85); }
+
+/* On narrow phones the four tiles form a 2 x 2 grid instead of wrapping 3 + 1. */
+@media (max-width: 480px) {
+    .nyv-timer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+        max-width: 20rem;
+        margin: 0 auto;
+    }
+    .nyv-unit { min-width: 0; }
+    .nyv-countdown.is-final .nyv-unit { grid-column: 1 / -1; }
+}
+
+/* Final ten seconds: collapse to a single, pulsing seconds display. */
+.nyv-countdown.is-final .nyv-unit:not([data-unit="seconds"]) { display: none; }
+.nyv-countdown.is-final .nyv-unit {
+    background: rgba(239, 71, 111, .3);
+    animation: nyv-pulse 1s ease-in-out infinite;
+}
+.nyv-countdown.is-final .nyv-value { font-size: clamp(5rem, 22vw, 9rem); }
+
+/* Once midnight has passed: swap the timer for the celebration message. */
+.nyv-countdown .nyv-past { display: none; }
+.nyv-countdown.is-past { background: linear-gradient(135deg, #14332a 0%, #166534 100%); }
+.nyv-countdown.is-past .nyv-live { display: none; }
+.nyv-countdown.is-past .nyv-past { display: block; }
+.nyv-cheer {
+    font-size: clamp(2rem, 7vw, 4rem);
+    font-weight: 800;
+    color: #ffd166;
+    margin-bottom: .5rem;
+    animation: nyv-pop .6s ease-out;
+}
+
+/* Confetti canvas (created by assets/js/schedule.js only when midnight is reached). */
+.nyv-confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1080;
+}
+
+/* ---------- Schedule table ---------- */
+.table > tbody > tr.nyv-now > * { --bs-table-accent-bg: #e3f2fd; }
+.table > tbody > tr.nyv-now > *:first-child {
+    box-shadow: inset 3px 0 0 #0d6efd, inset 0 0 0 9999px var(--bs-table-accent-bg);
+}
+.nyv-now-badge { display: inline-block; margin-top: .25rem; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; }
+
+/* ---------- Motion ---------- */
+@keyframes nyv-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+}
+@keyframes nyv-pop {
+    from { transform: scale(.6); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nyv-countdown.is-final .nyv-unit,
+    .nyv-cheer { animation: none; }
+}
