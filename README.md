@@ -14,10 +14,10 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 
 | Member | Role | Feature |
 |--------|------|---------|
-| Prince Caparida | Core Events Developer | Party events (create, view, edit, delete) |
-| Rene Boy Jr Dingcong | Guest list & RSVPs; Food & drinks | Guest list & RSVPs; Food & drinks assigned to guests |
-| Jedidiah Rollinas | Event schedules & countdown | Event schedules & countdown to midnight |
-| Franco Espaldon | Expense tracker | Expense tracker with running total & per-guest split |
+| Prince Caparida | Core Events Dev | Party Events (create, edit, delete event details) |
+| Rene Boy Jr Dingcong | Guest & Potluck Dev | Guest List & RSVPs + Food & Drinks assignment |
+| Jedidiah Rollinas | Schedule & Timer Dev | Event schedules + Countdown to midnight |
+| Franco Espaldon | Finance & UI/UX Dev | Expense Tracker (costs, running total, per-guest split) and Overall UI |
 
 ## Setup (run locally)
 
@@ -49,7 +49,7 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
    feature/schedule          # Jedidiah Rollinas - schedules & countdown
    feature/expenses          # Franco Espaldon - expense tracker
    ```
-   Rene Boy Jr Dingcong owns two features (guests & RSVPs, and food & drinks); the team can split them differently if preferred.
+   Rene Boy Jr Dingcong owns two features (guests & RSVPs, and food & drinks); Franco Espaldon also handles overall UI; the team can split them differently if preferred.
 3. Standard workflow for every member:
    ```
    # Start from latest main
@@ -82,7 +82,7 @@ Edit `index.php` and add an entry to the `$pages` array:
 
 ```php
 $pages = [
-    'events'   => 'pages/events/index.php',
+    'events'   => 'pages/events/index.php',      // Prince Caparida
     'guests'   => 'pages/guests/index.php',      // Rene Boy Jr Dingcong
     'food'     => 'pages/food/index.php',        // Rene Boy Jr Dingcong
     'schedule' => 'pages/schedule/index.php',    // Jedidiah Rollinas
