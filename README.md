@@ -15,9 +15,9 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 | Member | Role | Feature |
 |--------|------|---------|
 | Prince Caparida | Core Events Developer | Party events (create, view, edit, delete) |
-| Rene Boy Jr Dingcong | Guest list & RSVPs | Guest list & RSVPs |
-| Jedidiah Rollinas | Food & drinks | Food & drinks assigned to guests |
-| Franco Espaldon | Schedules & expenses | Event schedules & countdown; Expense tracker |
+| Rene Boy Jr Dingcong | Guest list & RSVPs; Food & drinks | Guest list & RSVPs; Food & drinks assigned to guests |
+| Jedidiah Rollinas | Event schedules & countdown | Event schedules & countdown to midnight |
+| Franco Espaldon | Expense tracker | Expense tracker with running total & per-guest split |
 
 ## Setup (run locally)
 
@@ -45,11 +45,11 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
    ```
    feature/party-events      # Prince Caparida - events
    feature/guest-list        # Rene Boy Jr Dingcong - guests & RSVPs
-   feature/food-drinks       # Jedidiah Rollinas - food & drinks
-   feature/schedule          # Franco Espaldon - schedules & countdown
+   feature/food-drinks       # Rene Boy Jr Dingcong - food & drinks
+   feature/schedule          # Jedidiah Rollinas - schedules & countdown
    feature/expenses          # Franco Espaldon - expense tracker
    ```
-   Franco Espaldon owns two features (schedule + expenses); the team can split them differently if preferred.
+   Rene Boy Jr Dingcong owns two features (guests & RSVPs, and food & drinks); the team can split them differently if preferred.
 3. Standard workflow for every member:
    ```
    # Start from latest main
@@ -84,8 +84,8 @@ Edit `index.php` and add an entry to the `$pages` array:
 $pages = [
     'events'   => 'pages/events/index.php',
     'guests'   => 'pages/guests/index.php',      // Rene Boy Jr Dingcong
-    'food'     => 'pages/food/index.php',        // Jedidiah Rollinas
-    'schedule' => 'pages/schedule/index.php',    // Franco Espaldon
+    'food'     => 'pages/food/index.php',        // Rene Boy Jr Dingcong
+    'schedule' => 'pages/schedule/index.php',    // Jedidiah Rollinas
     'expenses' => 'pages/expenses/index.php',    // Franco Espaldon
 ];
 ```
@@ -161,8 +161,8 @@ Always escape user content before echoing, using the shared `e()` helper from `c
 | Member | Table | FK column | Notes |
 |--------|-------|-----------|-------|
 | Rene Boy Jr Dingcong | `guests` | `event_id` | RSVPs via `rsvp_status` enum |
-| Jedidiah Rollinas | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
-| Franco Espaldon | `schedules` | `event_id` | Countdown uses `events.event_date` |
+| Rene Boy Jr Dingcong | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
+| Jedidiah Rollinas | `schedules` | `event_id` | Countdown uses `events.event_date` |
 | Franco Espaldon | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
 
 All FKs use `ON DELETE CASCADE`, so deleting an event automatically removes related guest/item/expense/schedule rows.
