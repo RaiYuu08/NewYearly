@@ -14,10 +14,10 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 
 | Member | Role | Feature |
 |--------|------|---------|
-| You (Project Lead) | Core Events Developer | Party events (create, view, edit, delete) |
-| Teammate 1 | Guest list & RSVPs | Guest list & RSVPs |
-| Teammate 2 | Food & drinks | Food & drinks assigned to guests |
-| Teammate 3 | Schedules & expenses | Event schedules & countdown; Expense tracker |
+| Prince Caparida | Core Events Developer | Party events (create, view, edit, delete) |
+| Rene Boy Jr Dingcong | Guest list & RSVPs | Guest list & RSVPs |
+| Jedidiah Rollinas | Food & drinks | Food & drinks assigned to guests |
+| Franco Espaldon | Schedules & expenses | Event schedules & countdown; Expense tracker |
 
 ## Setup (run locally)
 
@@ -43,13 +43,13 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 1. **`main`** is the stable branch. Never push directly to `main`.
 2. Each member works on their own feature branch:
    ```
-   feature/party-events      # You - events
-   feature/guest-list        # Teammate 1 - guests & RSVPs
-   feature/food-drinks       # Teammate 2 - food & drinks
-   feature/schedule          # Teammate 3 - schedules & countdown
-   feature/expenses          # Teammate 3 - expense tracker
+   feature/party-events      # Prince Caparida - events
+   feature/guest-list        # Rene Boy Jr Dingcong - guests & RSVPs
+   feature/food-drinks       # Jedidiah Rollinas - food & drinks
+   feature/schedule          # Franco Espaldon - schedules & countdown
+   feature/expenses          # Franco Espaldon - expense tracker
    ```
-   Teammate 3 owns two features (schedule + expenses); the team can split them differently if preferred.
+   Franco Espaldon owns two features (schedule + expenses); the team can split them differently if preferred.
 3. Standard workflow for every member:
    ```
    # Start from latest main
@@ -83,10 +83,10 @@ Edit `index.php` and add an entry to the `$pages` array:
 ```php
 $pages = [
     'events'   => 'pages/events/index.php',
-    'guests'   => 'pages/guests/index.php',      // Teammate 1
-    'food'     => 'pages/food/index.php',        // Teammate 2
-    'schedule' => 'pages/schedule/index.php',    // Teammate 3
-    'expenses' => 'pages/expenses/index.php',    // Teammate 4
+    'guests'   => 'pages/guests/index.php',      // Rene Boy Jr Dingcong
+    'food'     => 'pages/food/index.php',        // Jedidiah Rollinas
+    'schedule' => 'pages/schedule/index.php',    // Franco Espaldon
+    'expenses' => 'pages/expenses/index.php',    // Franco Espaldon
 ];
 ```
 
@@ -158,12 +158,12 @@ Always escape user content before echoing, using the shared `e()` helper from `c
 
 ### 5. Per-feature table responsibility
 
-| Teammate | Table | FK column | Notes |
-|----------|-------|-----------|-------|
-| Teammate 1 | `guests` | `event_id` | RSVPs via `rsvp_status` enum |
-| Teammate 2 | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
-| Teammate 3 | `schedules` | `event_id` | Countdown uses `events.event_date` |
-| Teammate 3 | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
+| Member | Table | FK column | Notes |
+|--------|-------|-----------|-------|
+| Rene Boy Jr Dingcong | `guests` | `event_id` | RSVPs via `rsvp_status` enum |
+| Jedidiah Rollinas | `items` | `event_id` | `assigned_to` links to `guests.guest_id` |
+| Franco Espaldon | `schedules` | `event_id` | Countdown uses `events.event_date` |
+| Franco Espaldon | `expenses` | `event_id` | `paid_by` links to `guests.guest_id` |
 
 All FKs use `ON DELETE CASCADE`, so deleting an event automatically removes related guest/item/expense/schedule rows.
 
