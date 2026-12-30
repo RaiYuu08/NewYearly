@@ -82,9 +82,11 @@ function computeSettlements(array $perGuest): array
     return $transfers;
 }
 
-function buildFinanceSummary(PDO $pdo): array
+function buildFinanceSummary(PDO $pdo, int $eventId): array
 {
-    $guests = $pdo->query("SELECT id, name, is_attending FROM guests ORDER BY name ASC")->fetchAll();
+    $stmt = $pdo->prepare("SELECT guest_id AS id, name, (rsvp_status = 'Attending') AS is_attending FROM guests WHERE event_id = ? ORDER BY name ASC");
+    $stmt->execute([$eventId]);
+    $guests = $stmt->fetchAll();
     $attendingIds = [];
     $perGuest = [];
 
@@ -103,15 +105,20 @@ function buildFinanceSummary(PDO $pdo): array
         ];
     }
 
-    $expenses = $pdo->query("
+    $stmt = $pdo->prepare("
         SELECT e.id, e.title, e.category, e.amount_cents, e.paid_by_guest_id,
                e.split_mode, e.expense_date, e.notes, g.name AS paid_by_name
         FROM expenses e
-        LEFT JOIN guests g ON g.id = e.paid_by_guest_id
+        LEFT JOIN guests g ON g.guest_id = e.paid_by_guest_id
+        WHERE e.event_id = ?
         ORDER BY e.expense_date DESC, e.id DESC
-    ")->fetchAll();
+    ");
+    $stmt->execute([$eventId]);
+    $expenses = $stmt->fetchAll();
 
-    $splitsRows = $pdo->query("SELECT expense_id, guest_id, share_cents FROM expense_splits")->fetchAll();
+    $stmt = $pdo->prepare("SELECT s.expense_id, s.guest_id, s.share_cents FROM expense_splits s JOIN expenses e ON e.id = s.expense_id WHERE e.event_id = ?");
+    $stmt->execute([$eventId]);
+    $splitsRows = $stmt->fetchAll();
     $splitsByExpense = [];
     foreach ($splitsRows as $sr) {
         $eid = (int)$sr['expense_id'];

@@ -70,7 +70,7 @@
       const cls = g.net_cents > 0 ? 'text-success' : g.net_cents < 0 ? 'text-warning' : 'text-secondary';
       const label = g.net_cents > 0 ? `Gets ${fmtMoney(g.net_cents)}` : g.net_cents < 0 ? `Owes ${fmtMoney(-g.net_cents)}` : 'Settled';
       return `
-        <div class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-center px-0">
+        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
           <div>
             <div class="fw-medium">${esc(g.name)}</div>
             <div class="small text-secondary tabular-nums">Paid ${fmtMoney(g.paid_cents)} · Owed ${fmtMoney(g.owed_cents)}</div>
@@ -93,7 +93,7 @@
   }
 
   async function loadSummary() {
-    const res = await fetch('api/finance_summary.php');
+    const res = await fetch(`api/finance_summary.php?event_id=${form.dataset.eventId}`);
     const json = await res.json();
     if (json.ok) {
       state = json.data;
@@ -118,7 +118,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          csrf_token: form.dataset.csrf,
+          csrf_token: form.dataset.csrf, event_id: Number(form.dataset.eventId),
           title: fd.get('title'),
           category: fd.get('category'),
           amount_cents: amountCents,
@@ -151,7 +151,7 @@
     const res = await fetch('api/delete_expense.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ csrf_token: form.dataset.csrf, id }),
+      body: JSON.stringify({ csrf_token: form.dataset.csrf, event_id: Number(form.dataset.eventId), id }),
     });
     const json = await res.json();
     if (json.ok) {

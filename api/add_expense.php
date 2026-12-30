@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/finance_db.php';
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/finance_helpers.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -43,15 +43,31 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expenseDate)) {
     $expenseDate = date('Y-m-d');
 }
 
+$eventId = (int)($input['event_id'] ?? 0);
+if ($eventId <= 0) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => 'Invalid event.']);
+    exit;
+}
+
 try {
-    $pdo = getFinancePdo();
+    
     $pdo->beginTransaction();
 
+    $stmt = $pdo->prepare("SELECT guest_id, rsvp_status FROM guests WHERE event_id = ?");
+    $stmt->execute([$eventId]);
+    $eventGuests = $stmt->fetchAll();
+    $guestIds = array_map('intval', array_column($eventGuests, 'guest_id'));
+
+    if ($paidById !== null && !in_array($paidById, $guestIds, true)) {
+        $paidById = null;
+    }
+
     if ($splitMode === 'equal_attending') {
-        $stmt = $pdo->query("SELECT id FROM guests WHERE is_attending = 1");
-        $targetIds = array_map(static fn($r) => (int)$r['id'], $stmt->fetchAll());
+        $attending = array_filter($eventGuests, static fn($r) => $r['rsvp_status'] === 'Attending');
+        $targetIds = array_map('intval', array_column($attending, 'guest_id'));
     } else {
-        $targetIds = array_values(array_unique(array_map('intval', $customIds)));
+        $targetIds = array_values(array_intersect($guestIds, array_map('intval', $customIds)));
     }
 
     if (count($targetIds) === 0) {
@@ -62,10 +78,11 @@ try {
     }
 
     $insExp = $pdo->prepare("
-        INSERT INTO expenses (title, category, amount_cents, paid_by_guest_id, split_mode, expense_date, notes)
-        VALUES (:title, :category, :amount_cents, :payer_id, :split_mode, :expense_date, :notes)
+        INSERT INTO expenses (event_id, title, category, amount_cents, paid_by_guest_id, split_mode, expense_date, notes)
+        VALUES (:event_id, :title, :category, :amount_cents, :payer_id, :split_mode, :expense_date, :notes)
     ");
     $insExp->execute([
+        ':event_id'     => $eventId,
         ':title'        => $title,
         ':category'     => $category,
         ':amount_cents' => $amountCents,
@@ -91,7 +108,7 @@ try {
     }
 
     $pdo->commit();
-    echo json_encode(['ok' => true, 'id' => $expenseId, 'data' => buildFinanceSummary($pdo)]);
+    echo json_encode(['ok' => true, 'id' => $expenseId, 'data' => buildFinanceSummary($pdo, $eventId)]);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

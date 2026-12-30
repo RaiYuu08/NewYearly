@@ -18,6 +18,11 @@ $pages = [
 
 $viewFile = $pages[$page] ?? 'pages/events/index.php';
 
+// Sessions must start before any output (used by the expense tracker).
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 // Shared header.
 $page = $page;
 require_once 'includes/header.php';

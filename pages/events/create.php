@@ -1,6 +1,6 @@
 <?php
 // pages/events/create.php — create a new event (CREATE).
-require_once '../../config.php';
+require_once __DIR__ . '/../../config.php';
 
 $errors = [];
 $title = $location = $description = '';
@@ -21,12 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Prepared statement — protects against SQL injection.
         $stmt = $pdo->prepare("INSERT INTO events (title, event_date, location, description) VALUES (?, ?, ?, ?)");
         $stmt->execute([$title, $eventDate, $location, $description]);
-        header('Location: index.php?msg=Event+created+successfully');
+        header('Location: ../../index.php?page=events&msg=Event+created+successfully');
         exit;
     }
 }
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/../../includes/header.php';
 ?>
 <h2>Create Event</h2>
 
@@ -54,7 +54,7 @@ require_once 'includes/header.php';
         <textarea name="description" class="form-control"><?= e($description) ?></textarea>
     </div>
     <button type="submit" class="btn btn-primary">Create</button>
-    <a href="index.php" class="btn btn-secondary">Cancel</a>
+    <a href="../../index.php?page=events" class="btn btn-secondary">Cancel</a>
 </form>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>

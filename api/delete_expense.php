@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/finance_db.php';
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/finance_helpers.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -30,12 +30,19 @@ if ($id <= 0) {
     exit;
 }
 
-try {
-    $pdo = getFinancePdo();
-    $stmt = $pdo->prepare("DELETE FROM expenses WHERE id = :id");
-    $stmt->execute([':id' => $id]);
+$eventId = (int)($input['event_id'] ?? 0);
+if ($eventId <= 0) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => 'Invalid event.']);
+    exit;
+}
 
-    echo json_encode(['ok' => true, 'data' => buildFinanceSummary($pdo)]);
+try {
+    
+    $stmt = $pdo->prepare("DELETE FROM expenses WHERE id = :id AND event_id = :event_id");
+    $stmt->execute([':id' => $id, ':event_id' => $eventId]);
+
+    echo json_encode(['ok' => true, 'data' => buildFinanceSummary($pdo, $eventId)]);
 } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['ok' => false, 'error' => 'Could not delete expense.']);

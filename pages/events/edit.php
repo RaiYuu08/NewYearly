@@ -1,10 +1,10 @@
 <?php
 // pages/events/edit.php — edit an existing event (UPDATE).
-require_once '../../config.php';
+require_once __DIR__ . '/../../config.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id) {
-    header('Location: index.php?msg=Invalid+event+ID');
+    header('Location: ../../index.php?page=events&msg=Invalid+event+ID');
     exit;
 }
 
@@ -13,7 +13,7 @@ $stmt = $pdo->prepare("SELECT * FROM events WHERE event_id = ?");
 $stmt->execute([$id]);
 $event = $stmt->fetch();
 if (!$event) {
-    header('Location: index.php?msg=Event+not+found');
+    header('Location: ../../index.php?page=events&msg=Event+not+found');
     exit;
 }
 
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/../../includes/header.php';
 ?>
 <h2>Edit Event</h2>
 
@@ -73,4 +73,4 @@ require_once 'includes/header.php';
     <a href="view.php?id=<?= (int)$id ?>" class="btn btn-secondary">Cancel</a>
 </form>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
