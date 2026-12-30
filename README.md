@@ -16,7 +16,7 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 |--------|------|---------|
 | Prince Caparida | Core Events Dev | Party Events (create, edit, delete event details) |
 | Rene Boy Jr Dingcong | Guest & Potluck Dev | Guest List & RSVPs + Food & Drinks assignment |
-| Jedidiah Rollinas | Schedule & Timer Dev | Event schedules + Countdown to midnight |
+| Jedidiah Rollinas | Schedule & Timer Dev | Event schedules + Countdown to midnight; documentation, user manual and feature testing |
 | Franco Espaldon | Finance & UI/UX Dev | Expense Tracker (costs, running total, per-guest split) and Overall UI |
 
 ## Setup (run locally)
@@ -30,13 +30,35 @@ A web-based New Year's Eve party planner built with PHP, MySQL, Bootstrap 5, and
 3. Create the database:
    - Open `http://localhost/phpmyadmin/`
    - Create a new database named `newyearly`
-   - Import `database/schema.sql` (created in Task 2)
+   - Import the schema files in this order (both use `CREATE TABLE IF NOT EXISTS`, so they are safe to run more than once):
+     1. `database/guests_items_schema.sql` - `events`, `guests`, `items`
+     2. `database/schedules_schema.sql` - `schedules`
+   - Optional demo data: import `tests/schedule/seed-demo.sql` once, into the empty database.
 4. Configure the database connection:
    - Open `config.php` and update `DB_USER` / `DB_PASS` to match your XAMPP MySQL credentials (default XAMPP is user `root`, no password).
-5. Open the app:
+5. Recommended for an exact midnight countdown: set the PHP time zone to your local one
+   (`date.timezone = "Asia/Manila"` in `C:\xampp\php\php.ini`), then restart Apache.
+   The Schedule page shows which zone it is using.
+6. Open the app:
    ```
    http://localhost/NewYearly/
    ```
+
+## Documentation
+
+- [User manual](docs/USER_MANUAL.md) - how to use every feature, with screenshots and a troubleshooting table.
+- [Feature testing report](docs/FEATURE_TESTING.md) - test cases, results and open findings for the Schedule & Countdown feature.
+
+## Testing
+
+Automated smoke tests for the Schedule & Countdown feature. They need only PHP (no curl, no PHPUnit):
+
+```
+# from the repository root, with Apache + MySQL running and the schema files imported
+php tests/schedule/run.php http://localhost/NewYearly
+```
+
+The runner creates temporary events, exercises the feature over HTTP, checks the database after every write and removes its temporary data again. Optional browser-level checks live in `tests/schedule/browser_checks.js` (needs Node and Playwright); see the testing report.
 
 ## Git workflow (branching instructions for 4 members)
 
