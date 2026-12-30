@@ -2,10 +2,14 @@
 config.local.php
 .env
 
-# Database backups
+# Database backups (schema files are source code, not backups - keep them trackable)
 *.sql.bak
 *.sql.backup
 database/*.sql
+!database/*_schema.sql
+
+# Test output
+tests/*/screenshots/
 
 # IDE
 .vscode/
