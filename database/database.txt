@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS guests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  is_attending TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category ENUM('Food & Drinks', 'Venue', 'Decor', 'Activities', 'Other') NOT NULL DEFAULT 'Other',
+  amount_cents BIGINT NOT NULL,
+  paid_by_guest_id INT NULL,
+  split_mode ENUM('equal_attending', 'custom_guests') NOT NULL DEFAULT 'equal_attending',
+  expense_date DATE NOT NULL,
+  notes VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_expenses_payer
+    FOREIGN KEY (paid_by_guest_id) REFERENCES guests(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS expense_splits (
+  expense_id INT NOT NULL,
+  guest_id INT NOT NULL,
+  share_cents BIGINT NOT NULL,
+  PRIMARY KEY (expense_id, guest_id),
+  CONSTRAINT fk_splits_expense
+    FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE,
+  CONSTRAINT fk_splits_guest
+    FOREIGN KEY (guest_id) REFERENCES guests(id) ON DELETE CASCADE
+);

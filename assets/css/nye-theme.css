@@ -1,0 +1,32 @@
+:root {
+  --nye-bg: #0b1020;
+  --nye-surface: #121a30;
+  --nye-border: rgba(255, 255, 255, 0.12);
+  --nye-gold: #f5c451;
+}
+
+body.nye-body {
+  background-color: var(--nye-bg);
+  color: #eef2ff;
+  min-height: 100vh;
+}
+
+.nye-navbar {
+  background: rgba(11, 16, 32, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--nye-border);
+}
+
+.nye-card {
+  background-color: var(--nye-surface);
+  border: 1px solid var(--nye-border);
+  border-radius: 0.85rem;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.nye-accent {
+  color: var(--nye-gold);
+}
